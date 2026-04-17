@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food & Reaction Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6F1;
+    --warm-white: #FFF9F4;
+    --sage: #7A9E7E;
+    --sage-light: #A8C5AB;
+    --sage-dark: #4E6E52;
+    --terracotta: #C4714A;
+    --terracotta-light: #E8A07C;
+    --ink: #2C2416;
+    --ink-light: #5C4F3D;
+    --gold: #C9A84C;
+    --border: #E2D5C3;
+    --card-bg: rgba(255,255,255,0.7);
+    --shadow: 0 4px 24px rgba(44,36,22,0.08);
+    --shadow-hover: 0 8px 32px rgba(44,36,22,0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(122,158,126,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(196,113,74,0.10) 0%, transparent 60%);
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem;
+    animation: fadeIn 0.6s ease;
+  }
+  .login-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 500px; width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .login-logo { font-size: 3rem; margin-bottom: 0.5rem; }
+  .login-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--ink); margin-bottom: 0.5rem;
+  }
+  .login-subtitle { color: var(--ink-light); font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .user-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  .user-btn {
+    background: var(--warm-white); border: 2px solid var(--border);
+    border-radius: 16px; padding: 1.5rem 1rem; cursor: pointer;
+    transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .user-btn:hover { border-color: var(--sage); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+  .user-btn .avatar { font-size: 2.5rem; }
+  .user-btn .name { font-weight: 500; font-size: 1rem; }
+  .user-btn .role { font-size: 0.75rem; color: var(--ink-light); }
+  .rename-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .api-key-section { border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .api-label { font-size: 0.8rem; color: var(--ink-light); margin-bottom: 0.5rem; text-align: left; }
+  .api-input-row { display: flex; gap: 0.5rem; }
+  .api-input {
+    flex: 1; padding: 0.7rem 1rem; border: 1px solid var(--border);
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    background: var(--warm-white); color: var(--ink);
+  }
+  .api-save-btn {
+    padding: 0.7rem 1rem; background: var(--sage); color: white;
+    border: none; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
+    transition: background 0.2s;
+  }
+  .api-save-btn:hover { background: var(--sage-dark); }
+  .api-note { font-size: 0.72rem; color: var(--ink-light); margin-top: 0.5rem; text-align: left; line-height: 1.5; }
+
+  /* ── MAIN APP ── */
+  #app { display: none; min-height: 100vh; flex-direction: column; animation: fadeIn 0.4s ease; }
+  #app.active { display: flex; }
+
+  .header {
+    background: var(--card-bg); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 0.75rem; }
+  .header-logo { font-size: 1.4rem; }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--ink); }
+  .user-badge {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--sage); color: white;
+    padding: 0.4rem 0.9rem; border-radius: 20px; font-size: 0.82rem;
+  }
+  .header-right { display: flex; align-items: center; gap: 0.75rem; }
+  .icon-btn {
+    background: none; border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.45rem 0.85rem; cursor: pointer; font-size: 0.82rem;
+    color: var(--ink-light); transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .icon-btn:hover { border-color: var(--sage); color: var(--sage-dark); background: rgba(122,158,126,0.08); }
+
+  .nav-tabs {
+    background: var(--warm-white); border-bottom: 1px solid var(--border);
+    display: flex; padding: 0 1.5rem; gap: 0; overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 0.85rem 1.2rem; cursor: pointer; font-size: 0.87rem;
+    color: var(--ink-light); border-bottom: 2px solid transparent;
+    transition: all 0.2s; font-weight: 500; display: flex; align-items: center; gap: 0.4rem;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--sage-dark); }
+  .nav-tab.active { color: var(--sage-dark); border-bottom-color: var(--sage); }
+
+  .main { flex: 1; padding: 1.5rem; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  /* ── ENTRY FORM ── */
+  .entry-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem; box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    color: var(--ink); margin-bottom: 1.5rem;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.82rem; font-weight: 500; color: var(--ink-light); letter-spacing: 0.03em; }
+  input, textarea, select {
+    padding: 0.7rem 1rem; border: 1px solid var(--border); border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    background: var(--warm-white); color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(122,158,126,0.15);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .calorie-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+  .calorie-row input { flex: 1; }
+  .calc-btn {
+    padding: 0.7rem 1rem; background: var(--gold); color: white;
+    border: none; border-radius: 12px; cursor: pointer; font-size: 0.82rem;
+    white-space: nowrap; transition: background 0.2s; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .calc-btn:hover { background: #B8963E; }
+  .calc-btn:disabled { background: var(--border); cursor: not-allowed; color: var(--ink-light); }
+
+  .reaction-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+  .tag {
+    padding: 0.35rem 0.8rem; border-radius: 20px; font-size: 0.8rem;
+    cursor: pointer; border: 1.5px solid var(--border); background: var(--warm-white);
+    transition: all 0.15s; user-select: none; font-weight: 500;
+  }
+  .tag.selected { border-color: transparent; color: white; }
+  .tag[data-cat="good"].selected { background: var(--sage); }
+  .tag[data-cat="bad"].selected { background: var(--terracotta); }
+  .tag[data-cat="neutral"].selected { background: var(--ink-light); }
+
+  .submit-btn {
+    margin-top: 1.5rem; width: 100%; padding: 1rem;
+    background: var(--sage-dark); color: white; border: none; border-radius: 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .submit-btn:hover { background: var(--sage); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(78,110,82,0.3); }
+
+  /* ── HISTORY ── */
+  .filter-bar {
+    display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: flex-end;
+  }
+  .filter-bar .form-group { flex: 1; min-width: 140px; }
+  .filter-bar input, .filter-bar select { padding: 0.6rem 0.9rem; font-size: 0.85rem; }
+  .entries-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .entry-item {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.25rem 1.5rem; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: start;
+    transition: box-shadow 0.2s;
+  }
+  .entry-item:hover { box-shadow: var(--shadow-hover); }
+  .entry-food { font-weight: 600; font-size: 1rem; color: var(--ink); }
+  .entry-meta { font-size: 0.78rem; color: var(--ink-light); margin-top: 0.2rem; }
+  .entry-reactions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .entry-tag { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.73rem; font-weight: 500; }
+  .entry-tag.good { background: rgba(122,158,126,0.2); color: var(--sage-dark); }
+  .entry-tag.bad { background: rgba(196,113,74,0.2); color: var(--terracotta); }
+  .entry-tag.neutral { background: rgba(92,79,61,0.12); color: var(--ink-light); }
+  .entry-notes { font-size: 0.82rem; color: var(--ink-light); margin-top: 0.4rem; font-style: italic; }
+  .entry-calories { font-size: 0.8rem; color: var(--gold); font-weight: 500; margin-top: 0.3rem; }
+  .entry-actions { display: flex; gap: 0.4rem; }
+  .del-btn {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.35rem 0.6rem; cursor: pointer; color: var(--ink-light); font-size: 0.78rem;
+    transition: all 0.15s;
+  }
+  .del-btn:hover { border-color: var(--terracotta); color: var(--terracotta); background: rgba(196,113,74,0.08); }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--ink-light); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  /* ── EXPORT ── */
+  .export-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; box-shadow: var(--shadow); }
+  .storage-note {
+    background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+    font-size: 0.83rem; color: var(--ink-light); line-height: 1.6;
+  }
+  .storage-note strong { color: var(--ink); }
+  .month-select-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+  .month-select-row .form-group { flex: 1; min-width: 160px; }
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .export-btn {
+    padding: 0.75rem 1.25rem; border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .export-btn.primary { background: var(--sage-dark); color: white; }
+  .export-btn.primary:hover { background: var(--sage); }
+  .export-btn.secondary { background: var(--terracotta); color: white; }
+  .export-btn.secondary:hover { background: var(--terracotta-light); }
+  .export-btn:disabled { background: var(--border); color: var(--ink-light); cursor: not-allowed; }
+  .ai-section { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .ai-result {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem; margin-top: 1rem;
+    font-size: 0.88rem; line-height: 1.8; color: var(--ink);
+    white-space: pre-wrap; min-height: 80px;
+  }
+
+  /* ── SETTINGS TAB ── */
+  .settings-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 1.5rem; }
+  .settings-section { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+  .settings-section:last-child { border-bottom: none; padding-bottom: 0; }
+  .settings-section h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .settings-row { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
+  .settings-row .form-group { flex: 1; min-width: 180px; }
+  .save-btn {
+    padding: 0.7rem 1.25rem; background: var(--sage-dark); color: white;
+    border: none; border-radius: 12px; cursor: pointer; font-size: 0.87rem;
+    transition: background 0.2s; white-space: nowrap;
+  }
+  .save-btn:hover { background: var(--sage); }
+  .danger-btn {
+    padding: 0.7rem 1.25rem; background: none; color: var(--terracotta);
+    border: 1.5px solid var(--terracotta); border-radius: 12px; cursor: pointer; font-size: 0.87rem;
+    transition: all 0.2s;
+  }
+  .danger-btn:hover { background: rgba(196,113,74,0.1); }
+
+  /* ── SPINNER / ANIMATIONS ── */
+  .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: var(--ink); color: white; padding: 0.75rem 1.5rem;
+    border-radius: 12px; font-size: 0.87rem; z-index: 9999;
+    transition: transform 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { background: var(--sage-dark); }
+  #toast.error { background: var(--terracotta); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(44,36,22,0.4); backdrop-filter: blur(4px);
+    z-index: 500; align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--warm-white); border-radius: 20px; padding: 2rem;
+    max-width: 460px; width: 100%; box-shadow: 0 16px 48px rgba(44,36,22,0.2);
+    animation: fadeIn 0.3s ease;
+  }
+  .modal h3 { font-family: 'Playfair Display', serif; margin-bottom: 0.75rem; }
+  .modal p { color: var(--ink-light); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .modal-btns { display: flex; gap: 0.75rem; justify-content: flex-end; }
+  .modal-btn { padding: 0.65rem 1.3rem; border-radius: 10px; border: none; cursor: pointer; font-size: 0.87rem; font-weight: 500; }
+  .modal-btn.cancel { background: var(--border); color: var(--ink-light); }
+  .modal-btn.confirm { background: var(--terracotta); color: white; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .header { padding: 0.75rem 1rem; }
+    .main { padding: 1rem; }
+    .header-title { display: none; }
+    .login-card { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🌿</div>
+    <h1 class="login-title">Food Journal</h1>
+    <p class="login-subtitle">Track what you eat and how your body responds</p>
+
+    <div class="user-grid">
+      <button class="user-btn" onclick="login('user1')">
+        <span class="avatar" id="avatar-user1">👩</span>
+        <span class="name" id="label-user1">Loading…</span>
+        <span class="role">Tap to sign in</span>
+      </button>
+      <button class="user-btn" onclick="login('user2')">
+        <span class="avatar" id="avatar-user2">👨</span>
+        <span class="name" id="label-user2">Loading…</span>
+        <span class="role">Tap to sign in</span>
+      </button>
+    </div>
+
+    <div class="rename-row">
+      <button class="icon-btn" onclick="promptRename('user1')">✏️ Rename User 1</button>
+      <button class="icon-btn" onclick="promptRename('user2')">✏️ Rename User 2</button>
+    </div>
+
+    <div class="api-key-section">
+      <p class="api-label">🔑 Anthropic API Key <span style="color:var(--sage)">(optional)</span></p>
+      <div class="api-input-row">
+        <input type="password" class="api-input" id="api-key-input" placeholder="sk-ant-api03-…" />
+        <button class="api-save-btn" onclick="saveApiKey()">Save</button>
+      </div>
+      <p class="api-note">
+        Required for ✨ AI calorie estimation and 🧠 anomaly analysis.<br>
+        Stored only in <strong>this browser</strong> via localStorage — never shared.
+        Get a key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--sage)">console.anthropic.com</a>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+  <header class="header">
+    <div class="header-left">
+      <span class="header-logo">🌿</span>
+      <span class="header-title">Food Journal</span>
+    </div>
+    <div class="header-right">
+      <div class="user-badge">
+        <span id="active-user-avatar">👩</span>
+        <span id="active-user-name">User</span>
+      </div>
+      <button class="icon-btn" onclick="logout()">↩ Switch</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('log')"    id="tab-log">📝 Log</div>
+    <div class="nav-tab"        onclick="switchTab('history')" id="tab-history">📋 History</div>
+    <div class="nav-tab"        onclick="switchTab('export')"  id="tab-export">📤 Export</div>
+    <div class="nav-tab"        onclick="switchTab('settings')" id="tab-settings">⚙️ Settings</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ── LOG ENTRY ── -->
+    <div id="pane-log">
+      <div class="entry-card">
+        <h2 class="section-title">Log a Meal</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>📅 Date</label>
+            <input type="date" id="entry-date" />
+          </div>
+          <div class="form-group">
+            <label>🕐 Time</label>
+            <input type="time" id="entry-time" />
+          </div>
+          <div class="form-group">
+            <label>🍽️ Meal Type</label>
+            <select id="entry-meal">
+              <option>Breakfast</option>
+              <option>Lunch</option>
+              <option>Dinner</option>
+              <option>Snack</option>
+              <option>Drink</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🌿 Food / Dish Name</label>
+            <input type="text" id="entry-food" placeholder="e.g. Avocado toast with eggs" />
+          </div>
+          <div class="form-group full">
+            <label>🔥 Calories <span style="font-weight:300;color:var(--ink-light)">(optional)</span></label>
+            <div class="calorie-row">
+              <input type="number" id="entry-calories" placeholder="e.g. 450" min="0" />
+              <button class="calc-btn" id="calc-btn" onclick="estimateCalories()">
+                ✨ AI Estimate
+              </button>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>💬 Reactions &amp; Symptoms <span style="font-weight:300;color:var(--ink-light)">(select all that apply)</span></label>
+            <div class="reaction-tags" id="reaction-tags"></div>
+          </div>
+          <div class="form-group full">
+            <label>📝 Notes</label>
+            <textarea id="entry-notes" placeholder="How did you feel? Any other observations…"></textarea>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="saveEntry()">✅ Save Entry</button>
+      </div>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <div id="pane-history" style="display:none;">
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" id="filter-search" placeholder="🔍 Food or notes…" oninput="renderHistory()" />
+        </div>
+        <div class="form-group">
+          <label>Meal type</label>
+          <select id="filter-meal" onchange="renderHistory()">
+            <option value="">All Meals</option>
+            <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+            <option>Snack</option><option>Drink</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Month</label>
+          <input type="month" id="filter-month" onchange="renderHistory()" />
+        </div>
+      </div>
+      <div class="entries-list" id="entries-list"></div>
+    </div>
+
+    <!-- ── EXPORT & ANALYSIS ── -->
+    <div id="pane-export" style="display:none;">
+      <div class="export-card">
+        <h2 class="section-title">Export &amp; AI Analysis</h2>
+
+        <div class="storage-note">
+          💡 <strong>Data is stored locally in this browser.</strong> Export regularly as a backup.
+          To share data between devices, export a JSON file and use the Import button in Settings on the other device.
+        </div>
+
+        <div class="month-select-row">
+          <div class="form-group">
+            <label>Select Month</label>
+            <input type="month" id="export-month" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="export-btn primary" onclick="exportCSV()">⬇️ CSV</button>
+          <button class="export-btn primary" onclick="exportJSON()">⬇️ JSON</button>
+        </div>
+
+        <div class="ai-section">
+          <h3 style="font-family:'Playfair Display',serif; margin-bottom:0.5rem;">🔬 AI Anomaly Analysis</h3>
+          <p style="font-size:0.85rem; color:var(--ink-light); line-height:1.6;">
+            Claude will read your selected month's log and surface patterns — potential trigger foods,
+            recurring symptoms, nutritional observations, and personalised recommendations.
+            Requires an API key (set on the login screen or in Settings).
+          </p>
+          <button class="export-btn secondary" onclick="runAnalysis()" id="analyze-btn" style="margin-top:1rem;">
+            🧠 Analyse My Month
+          </button>
+          <div class="ai-result" id="ai-result" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="pane-settings" style="display:none;">
+      <div class="settings-card">
+
+        <div class="settings-section">
+          <h3>👤 Profile Names</h3>
+          <div class="settings-row">
+            <div class="form-group">
+              <label>User 1 name</label>
+              <input type="text" id="set-name-user1" />
+            </div>
+            <div class="form-group">
+              <label>User 2 name</label>
+              <input type="text" id="set-name-user2" />
+            </div>
+            <button class="save-btn" onclick="saveNames()">Save Names</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>🔑 Anthropic API Key</h3>
+          <div class="settings-row">
+            <div class="form-group">
+              <label>API Key</label>
+              <input type="password" id="set-api-key" placeholder="sk-ant-…" />
+            </div>
+            <button class="save-btn" onclick="saveApiKeySettings()">Save Key</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>📥 Import Data</h3>
+          <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:0.75rem;line-height:1.6;">
+            Import a previously exported JSON file to restore or transfer your entries to this browser.
+            Existing entries are preserved; only new ones are added.
+          </p>
+          <div class="settings-row">
+            <input type="file" id="import-file" accept=".json" style="flex:1;" />
+            <button class="save-btn" onclick="importJSON()">Import</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>🗑️ Clear Data</h3>
+          <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:0.75rem;line-height:1.6;">
+            Permanently delete all entries for the current user from this browser.
+          </p>
+          <button class="danger-btn" onclick="confirmClear()">Clear My Data</button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>Delete entry?</h3>
+    <p>This will permanently remove this food log entry from your browser storage. This action cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('delete-modal')">Cancel</button>
+      <button class="modal-btn confirm" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR MODAL -->
+<div class="modal-overlay" id="clear-modal">
+  <div class="modal">
+    <h3>Clear all data?</h3>
+    <p>This will permanently delete <strong>all entries</strong> for <span id="clear-user-name"></span> from this browser. Export a backup first if you need to keep this data.</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('clear-modal')">Cancel</button>
+      <button class="modal-btn confirm" onclick="clearData()">Yes, clear everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════════
+const REACTIONS = [
+  { label: '😊 Felt great',     cat: 'good'    },
+  { label: '⚡ Energy boost',   cat: 'good'    },
+  { label: '😌 Normal',         cat: 'neutral' },
+  { label: '😶 No reaction',    cat: 'neutral' },
+  { label: '🌊 Thirsty',        cat: 'neutral' },
+  { label: '😴 Sleepy',         cat: 'bad'     },
+  { label: '🤢 Nausea',         cat: 'bad'     },
+  { label: '🫄 Bloating',       cat: 'bad'     },
+  { label: '💨 Gas',            cat: 'bad'     },
+  { label: '🔥 Heartburn',      cat: 'bad'     },
+  { label: '🤕 Headache',       cat: 'bad'     },
+  { label: '🌡️ Stomach pain',  cat: 'bad'     },
+  { label: '🏃 Diarrhea',       cat: 'bad'     },
+  { label: '🧱 Constipation',   cat: 'bad'     },
+  { label: '😤 Skin reaction',  cat: 'bad'     },
+  { label: '🥱 Heavy feeling',  cat: 'bad'     },
+  { label: '😵 Brain fog',      cat: 'bad'     },
+  { label: '💓 Heart racing',   cat: 'bad'     },
+];
+
+const DEFAULT_NAMES = { user1: 'User 1', user2: 'User 2' };
+const AVATARS       = { user1: '👩', user2: '👨' };
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let currentUser      = null;
+let selectedReactions = new Set();
+let apiKey           = '';
+let userNames        = { ...DEFAULT_NAMES };
+
+// ════════════════════════════════════════════
+//  STORAGE (localStorage — works on GitHub Pages)
+// ════════════════════════════════════════════
+const LS = {
+  get:    (k)      => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  set:    (k, v)   => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { console.error(e); } },
+  remove: (k)      => { try { localStorage.removeItem(k); } catch(e) { console.error(e); } },
+};
+
+function entriesKey() { return `fj_entries_${currentUser}`; }
+function getEntries()  { return LS.get(entriesKey()) || []; }
+function setEntries(e) { LS.set(entriesKey(), e); }
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+function init() {
+  userNames = LS.get('fj_usernames') || { ...DEFAULT_NAMES };
+  apiKey    = localStorage.getItem('fj_apikey') || '';
+
+  // Login screen labels
+  refreshLoginLabels();
+
+  // API key fields
+  document.getElementById('api-key-input').value = apiKey;
+  document.getElementById('set-api-key').value   = apiKey;
+
+  buildReactionTags();
+
+  // Defaults for form
+  const now = new Date();
+  document.getElementById('entry-date').value  = toLocalDateStr(now);
+  document.getElementById('entry-time').value  = now.toTimeString().slice(0, 5);
+  const ym = toLocalDateStr(now).slice(0, 7);
+  document.getElementById('export-month').value = ym;
+  document.getElementById('filter-month').value  = ym;
+}
+
+function refreshLoginLabels() {
+  document.getElementById('label-user1').textContent = userNames.user1;
+  document.getElementById('label-user2').textContent = userNames.user2;
+  document.getElementById('avatar-user1').textContent = AVATARS.user1;
+  document.getElementById('avatar-user2').textContent = AVATARS.user2;
+}
+
+function toLocalDateStr(date) {
+  return date.getFullYear() + '-'
+    + String(date.getMonth() + 1).padStart(2, '0') + '-'
+    + String(date.getDate()).padStart(2, '0');
+}
+
+function buildReactionTags() {
+  const container = document.getElementById('reaction-tags');
+  container.innerHTML = '';
+  REACTIONS.forEach(r => {
+    const tag = document.createElement('div');
+    tag.className   = 'tag';
+    tag.dataset.cat = r.cat;
+    tag.textContent = r.label;
+    tag.onclick = () => {
+      if (selectedReactions.has(r.label)) {
+        selectedReactions.delete(r.label);
+        tag.classList.remove('selected');
+      } else {
+        selectedReactions.add(r.label);
+        tag.classList.add('selected');
+      }
+    };
+    container.appendChild(tag);
+  });
+}
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+function login(userId) {
+  currentUser = userId;
+  document.getElementById('active-user-avatar').textContent = AVATARS[userId];
+  document.getElementById('active-user-name').textContent   = userNames[userId];
+  document.getElementById('login-screen').style.display     = 'none';
+  document.getElementById('app').classList.add('active');
+
+  // Populate settings name fields
+  document.getElementById('set-name-user1').value = userNames.user1;
+  document.getElementById('set-name-user2').value = userNames.user2;
+
+  switchTab('log');
+}
+
+function logout() {
+  currentUser = null;
+  selectedReactions.clear();
+  buildReactionTags();
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('ai-result').style.display = 'none';
+}
+
+function promptRename(userId) {
+  const current = userNames[userId];
+  const newName = prompt(`Enter a name for ${AVATARS[userId]}:`, current);
+  if (newName && newName.trim()) {
+    userNames[userId] = newName.trim();
+    LS.set('fj_usernames', userNames);
+    refreshLoginLabels();
+    if (currentUser === userId) {
+      document.getElementById('active-user-name').textContent = newName.trim();
+    }
+    showToast('Name updated! 🌿', 'success');
+  }
+}
+
+// ════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════
+function switchTab(tab) {
+  ['log', 'history', 'export', 'settings'].forEach(t => {
+    document.getElementById(`pane-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+  if (tab === 'history') renderHistory();
+}
+
+// ════════════════════════════════════════════
+//  SAVE ENTRY
+// ════════════════════════════════════════════
+function saveEntry() {
+  const food = document.getElementById('entry-food').value.trim();
+  if (!food) { showToast('Please enter a food name', 'error'); return; }
+
+  const entry = {
+    id:        Date.now().toString(),
+    date:      document.getElementById('entry-date').value,
+    time:      document.getElementById('entry-time').value,
+    meal:      document.getElementById('entry-meal').value,
+    food,
+    calories:  document.getElementById('entry-calories').value ? Number(document.getElementById('entry-calories').value) : null,
+    reactions: [...selectedReactions],
+    notes:     document.getElementById('entry-notes').value.trim(),
+    createdAt: new Date().toISOString(),
+  };
+
+  const entries = getEntries();
+  entries.unshift(entry);
+  setEntries(entries);
+
+  // Reset
+  document.getElementById('entry-food').value     = '';
+  document.getElementById('entry-calories').value = '';
+  document.getElementById('entry-notes').value    = '';
+  selectedReactions.clear();
+  buildReactionTags();
+
+  const now = new Date();
+  document.getElementById('entry-date').value = toLocalDateStr(now);
+  document.getElementById('entry-time').value = now.toTimeString().slice(0, 5);
+
+  showToast('Entry saved! 🌿', 'success');
+}
+
+// ════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════
+function renderHistory() {
+  const entries = getEntries();
+  const search  = document.getElementById('filter-search').value.toLowerCase();
+  const meal    = document.getElementById('filter-meal').value;
+  const month   = document.getElementById('filter-month').value;
+
+  const filtered = entries.filter(e => {
+    if (search && !e.food.toLowerCase().includes(search) && !(e.notes || '').toLowerCase().includes(search)) return false;
+    if (meal  && e.meal !== meal)              return false;
+    if (month && !e.date.startsWith(month))    return false;
+    return true;
+  });
+
+  const list = document.getElementById('entries-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🍃</div><p>No entries found</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(e => {
+    const reactionHTML = (e.reactions || []).map(r => {
+      const info = REACTIONS.find(x => x.label === r);
+      return `<span class="entry-tag ${info ? info.cat : 'neutral'}">${r}</span>`;
+    }).join('');
+    return `
+      <div class="entry-item">
+        <div>
+          <div class="entry-food">${escHtml(e.food)}</div>
+          <div class="entry-meta">${e.meal} · ${e.date}${e.time ? ' · ' + e.time : ''}</div>
+          ${e.calories ? `<div class="entry-calories">🔥 ${e.calories} kcal</div>` : ''}
+          ${reactionHTML ? `<div class="entry-reactions">${reactionHTML}</div>` : ''}
+          ${e.notes ? `<div class="entry-notes">"${escHtml(e.notes)}"</div>` : ''}
+        </div>
+        <div class="entry-actions">
+          <button class="del-btn" onclick="confirmDelete('${e.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ════════════════════════════════════════════
+//  DELETE
+// ════════════════════════════════════════════
+function confirmDelete(id) {
+  document.getElementById('delete-modal').classList.add('open');
+  document.getElementById('confirm-delete-btn').onclick = () => deleteEntry(id);
+}
+
+function deleteEntry(id) {
+  setEntries(getEntries().filter(e => e.id !== id));
+  closeModal('delete-modal');
+  renderHistory();
+  showToast('Entry deleted', 'success');
+}
+
+function confirmClear() {
+  document.getElementById('clear-user-name').textContent = userNames[currentUser];
+  document.getElementById('clear-modal').classList.add('open');
+}
+
+function clearData() {
+  LS.remove(entriesKey());
+  closeModal('clear-modal');
+  showToast('All data cleared', 'success');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ════════════════════════════════════════════
+//  AI CALORIE ESTIMATE
+// ════════════════════════════════════════════
+async function estimateCalories() {
+  const food = document.getElementById('entry-food').value.trim();
+  if (!food)   { showToast('Enter a dish name first', 'error'); return; }
+  if (!apiKey) { showToast('Add your API key in Settings', 'error'); return; }
+
+  const btn = document.getElementById('calc-btn');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Estimating…';
+
+  try {
+    const res  = await callClaude(
+      'You are a nutrition assistant. Given a food or dish name, respond with ONLY an integer representing the estimated calorie count for a typical single serving. Nothing else — no text, no units.',
+      `Calories in one serving of: ${food}`
+    );
+    const cal = parseInt(res);
+    if (!isNaN(cal)) {
+      document.getElementById('entry-calories').value = cal;
+      showToast(`Estimated ~${cal} kcal ✨`, 'success');
+    } else {
+      showToast("Couldn't estimate — try a more specific dish name", 'error');
+    }
+  } catch(e) {
+    showToast('API error: ' + e.message, 'error');
+  }
+
+  btn.disabled    = false;
+  btn.textContent = '✨ AI Estimate';
+}
+
+// ════════════════════════════════════════════
+//  EXPORT
+// ════════════════════════════════════════════
+function getMonthEntries() {
+  const month = document.getElementById('export-month').value;
+  return getEntries().filter(e => e.date.startsWith(month));
+}
+
+function exportCSV() {
+  const entries = getMonthEntries();
+  if (!entries.length) { showToast('No entries for this month', 'error'); return; }
+
+  const headers = ['Date','Time','Meal','Food','Calories','Reactions','Notes'];
+  const rows    = entries.map(e => [
+    e.date, e.time || '', e.meal,
+    `"${(e.food||'').replace(/"/g,'""')}"`,
+    e.calories ?? '',
+    `"${(e.reactions||[]).join('; ')}"`,
+    `"${(e.notes||'').replace(/"/g,'""')}"`
+  ]);
+  download(
+    `food-journal-${document.getElementById('export-month').value}-${userNames[currentUser]}.csv`,
+    [headers, ...rows].map(r => r.join(',')).join('\n'),
+    'text/csv'
+  );
+  showToast('CSV downloaded!', 'success');
+}
+
+function exportJSON() {
+  const entries = getMonthEntries();
+  if (!entries.length) { showToast('No entries for this month', 'error'); return; }
+  download(
+    `food-journal-${document.getElementById('export-month').value}-${userNames[currentUser]}.json`,
+    JSON.stringify(entries, null, 2),
+    'application/json'
+  );
+  showToast('JSON downloaded!', 'success');
+}
+
+function download(filename, content, type) {
+  const a = document.createElement('a');
+  a.href     = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ════════════════════════════════════════════
+//  IMPORT JSON
+// ════════════════════════════════════════════
+function importJSON() {
+  const file = document.getElementById('import-file').files[0];
+  if (!file) { showToast('Select a JSON file first', 'error'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Not an array');
+      const existing = getEntries();
+      const existingIds = new Set(existing.map(x => x.id));
+      const newEntries  = imported.filter(x => x.id && !existingIds.has(x.id));
+      setEntries([...existing, ...newEntries].sort((a, b) => b.date.localeCompare(a.date)));
+      showToast(`Imported ${newEntries.length} new entries ✅`, 'success');
+      document.getElementById('import-file').value = '';
+    } catch {
+      showToast('Invalid JSON file', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ════════════════════════════════════════════
+//  AI ANALYSIS
+// ════════════════════════════════════════════
+async function runAnalysis() {
+  if (!apiKey) { showToast('Add your API key in Settings', 'error'); return; }
+
+  const entries = getMonthEntries();
+  if (!entries.length) { showToast('No entries for this month', 'error'); return; }
+
+  const btn    = document.getElementById('analyze-btn');
+  const result = document.getElementById('ai-result');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Analysing…';
+  result.style.display = 'block';
+  result.textContent   = 'Reading your food log…';
+
+  const month    = document.getElementById('export-month').value;
+  const userName = userNames[currentUser];
+  const log      = entries.map(e =>
+    `${e.date} ${e.time||''} [${e.meal}] ${e.food}${e.calories ? ` (${e.calories} kcal)` : ''} — Reactions: ${(e.reactions||[]).join(', ')||'none'} — Notes: ${e.notes||'none'}`
+  ).join('\n');
+
+  try {
+    const text = await callClaude(
+      `You are a thoughtful nutrition and wellness analyst. Analyse the user's food journal and provide warm, specific, and actionable insights. Structure your response with these sections:
+
+1. 🔴 Potential Trigger Foods — foods consistently associated with negative reactions
+2. ✅ Foods That Work Well — positive patterns to reinforce
+3. 📊 Nutritional Observations — calorie patterns, meal timing, balance (if data available)
+4. 💡 Recommendations — gentle, practical suggestions
+
+Be encouraging, specific, and concise. Use plain language.`,
+      `Please analyse ${userName}'s food journal for ${month}:\n\n${log}`
+    );
+    result.textContent = text;
+  } catch(e) {
+    result.textContent = 'Analysis failed: ' + e.message;
+  }
+
+  btn.disabled    = false;
+  btn.textContent = '🧠 Analyse My Month';
+}
+
+// ════════════════════════════════════════════
+//  SHARED CLAUDE API CALL
+// ════════════════════════════════════════════
+async function callClaude(system, userMsg) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model:      'claude-sonnet-4-20250514',
+      max_tokens: 1200,
+      system,
+      messages: [{ role: 'user', content: userMsg }],
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+// ════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════
+function saveNames() {
+  const n1 = document.getElementById('set-name-user1').value.trim();
+  const n2 = document.getElementById('set-name-user2').value.trim();
+  if (n1) userNames.user1 = n1;
+  if (n2) userNames.user2 = n2;
+  LS.set('fj_usernames', userNames);
+  refreshLoginLabels();
+  if (currentUser) document.getElementById('active-user-name').textContent = userNames[currentUser];
+  showToast('Names saved! 🌿', 'success');
+}
+
+function saveApiKey() {
+  apiKey = document.getElementById('api-key-input').value.trim();
+  localStorage.setItem('fj_apikey', apiKey);
+  document.getElementById('set-api-key').value = apiKey;
+  showToast('API key saved!', 'success');
+}
+
+function saveApiKeySettings() {
+  apiKey = document.getElementById('set-api-key').value.trim();
+  localStorage.setItem('fj_apikey', apiKey);
+  document.getElementById('api-key-input').value = apiKey;
+  showToast('API key saved!', 'success');
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+let toastTimer = null;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+// ════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
